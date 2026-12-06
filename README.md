@@ -338,7 +338,7 @@ The following matrix represents the original project plan.
 
 ## Demo
 
-Video walkthrough: [Watch the demo](INSERT_VIDEO_LINK_HERE)
+Video walkthrough: [Watch the demo](https://youtu.be/kieWD7ymYts)
 
 ## Author
 
