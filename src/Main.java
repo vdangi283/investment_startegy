@@ -7,18 +7,28 @@ public class Main {
             ArrayList<StockData> prices =
                     StockDataLoader.loadStockPrices("data/sample_prices.csv");
 
-            Strategy strategy = new BuyAndHold();
+            double initialInvestment = 10000;
 
-            ArrayList<Double> values = strategy.simulate(prices, 10000);
+            Strategy[] strategies = {
+                new BuyAndHold(),
+                new DollarCostAveraging(),
+                new MovingAverage()
+            };
 
-            System.out.println(strategy.getName());
+            for (Strategy strategy : strategies) {
 
-            for (double value : values) {
-                System.out.println(value);
+                ArrayList<Double> values =
+                        strategy.simulate(prices, initialInvestment);
+
+                PerformanceMetrics metrics =
+                        new PerformanceMetrics(values, initialInvestment);
+
+                System.out.println(strategy.getName());
+                System.out.println("Final value: " + metrics.getFinalValue());
+                System.out.println("Return: " + metrics.getTotalReturn() + "%");
+                System.out.println("Drawdown: " + metrics.getMaxDrawdown() + "%");
+                System.out.println();
             }
-
-            System.out.println("Final value: " +
-                    values.get(values.size() - 1));
 
         } catch (IOException | IllegalArgumentException e) {
             System.out.println("Error: " + e.getMessage());
