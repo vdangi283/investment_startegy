@@ -17,8 +17,35 @@ public class StockDataLoader {
 
             String header = reader.readLine();
 
-            if (header == null || !header.trim().equalsIgnoreCase("Date,Close")) {
-                throw new IOException("Expected CSV header: Date,Close");
+            if (header == null) {
+                throw new IOException("CSV file is empty");
+            }
+
+            String[] columns = header.split(",");
+
+            int dateIndex = -1;
+            int closeIndex = -1;
+            int adjustedCloseIndex = -1;
+
+            for (int i = 0; i < columns.length; i++) {
+                String column = columns[i].trim();
+
+                if (column.equalsIgnoreCase("Date")) {
+                    dateIndex = i;
+                } else if (column.equalsIgnoreCase("Close")) {
+                    closeIndex = i;
+                } else if (column.equalsIgnoreCase("Adj Close")) {
+                    adjustedCloseIndex = i;
+                }
+            }
+
+            // Adjusted prices account for historical splits and dividends.
+            if (adjustedCloseIndex != -1) {
+                closeIndex = adjustedCloseIndex;
+            }
+
+            if (dateIndex == -1 || closeIndex == -1) {
+                throw new IOException("Required CSV columns are missing");
             }
 
             String line;
@@ -33,13 +60,15 @@ public class StockDataLoader {
 
                 String[] parts = line.split(",", -1);
 
-                if (parts.length != 2) {
+                if (parts.length != columns.length) {
                     throw new IOException("Invalid row at line " + lineNumber);
                 }
 
                 try {
-                    LocalDate date = LocalDate.parse(parts[0].trim());
-                    double closingPrice = Double.parseDouble(parts[1].trim());
+                    LocalDate date = LocalDate.parse(parts[dateIndex].trim());
+
+                    double closingPrice =
+                            Double.parseDouble(parts[closeIndex].trim());
 
                     prices.add(new StockData(date, closingPrice));
 
