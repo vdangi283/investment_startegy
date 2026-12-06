@@ -2,18 +2,30 @@ import java.util.ArrayList;
 
 public class MovingAverage implements Strategy {
 
-    private static final int PERIOD = 3;
+    private int period;
+
+    public MovingAverage() {
+        this.period = 3;
+    }
+
+    public MovingAverage(int period) {
+        if (period < 2) {
+            throw new IllegalArgumentException("Invalid moving average period");
+        }
+
+        this.period = period;
+    }
 
     @Override
     public String getName() {
-        return "Moving Average";
+        return "Moving Average (" + period + " days)";
     }
 
     @Override
     public ArrayList<Double> simulate(ArrayList<StockData> prices,
                                       double initialInvestment) {
 
-        if (prices == null || prices.size() <= PERIOD) {
+        if (prices == null || prices.size() <= period) {
             throw new IllegalArgumentException("Insufficient stock data");
         }
 
@@ -24,7 +36,7 @@ public class MovingAverage implements Strategy {
             double price = prices.get(i).getClosingPrice();
 
             // Use the previous day's signal to avoid using future information.
-            if (i >= PERIOD) {
+            if (i >= period) {
                 double average = calculateAverage(prices, i - 1);
                 double previousPrice = prices.get(i - 1).getClosingPrice();
 
@@ -44,10 +56,10 @@ public class MovingAverage implements Strategy {
     private double calculateAverage(ArrayList<StockData> prices, int index) {
         double sum = 0;
 
-        for (int i = index - PERIOD + 1; i <= index; i++) {
+        for (int i = index - period + 1; i <= index; i++) {
             sum += prices.get(i).getClosingPrice();
         }
 
-        return sum / PERIOD;
+        return sum / period;
     }
 }

@@ -4,18 +4,24 @@ public class InvestmentSimulator {
 
     private ArrayList<StockData> prices;
     private double initialInvestment;
+    private int interval;
+    private int period;
 
     public InvestmentSimulator(ArrayList<StockData> prices,
-                               double initialInvestment) {
+                               double initialInvestment,
+                               int interval, int period) {
+
         this.prices = prices;
         this.initialInvestment = initialInvestment;
+        this.interval = interval;
+        this.period = period;
     }
 
     public void runSimulation() {
         Strategy[] strategies = {
             new BuyAndHold(),
-            new DollarCostAveraging(),
-            new MovingAverage()
+            new DollarCostAveraging(interval),
+            new MovingAverage(period)
         };
 
         System.out.println();
