@@ -23,7 +23,6 @@ The Investment Strategy Simulator is a Java command-line program that reads hist
 - Calculate final portfolio value, percentage return, and maximum drawdown.
 - Display a comparison of all three strategies in the terminal.
 - Handle invalid inputs and missing data.
-- Test investment strategies and calculations using JUnit.
 
 ## Future Plans
 
