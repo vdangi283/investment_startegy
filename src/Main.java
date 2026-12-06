@@ -9,7 +9,6 @@ public class Main {
         Scanner scanner = new Scanner(System.in);
 
         System.out.println("===== Investment Strategy Simulator =====");
-
         System.out.print("Enter CSV file path: ");
 
         if (!scanner.hasNextLine()) {
@@ -29,10 +28,7 @@ public class Main {
                     StockDataLoader.loadStockPrices(filePath);
 
             System.out.println("Trading days loaded: " + prices.size());
-
-            System.out.println("Start date: " +
-                    prices.get(0).getDate());
-
+            System.out.println("Start date: " + prices.get(0).getDate());
             System.out.println("End date: " +
                     prices.get(prices.size() - 1).getDate());
 
@@ -53,8 +49,41 @@ public class Main {
                 return;
             }
 
+            System.out.print("Enter investment interval (trading days): ");
+
+            if (!scanner.hasNextInt()) {
+                System.out.println("Interval must be a whole number.");
+                scanner.close();
+                return;
+            }
+
+            int interval = scanner.nextInt();
+
+            if (interval <= 0) {
+                System.out.println("Interval must be positive.");
+                scanner.close();
+                return;
+            }
+
+            System.out.print("Enter moving average period (trading days): ");
+
+            if (!scanner.hasNextInt()) {
+                System.out.println("Period must be a whole number.");
+                scanner.close();
+                return;
+            }
+
+            int period = scanner.nextInt();
+
+            if (period < 2) {
+                System.out.println("Period must be at least 2 days.");
+                scanner.close();
+                return;
+            }
+
             InvestmentSimulator simulator =
-                    new InvestmentSimulator(prices, initialInvestment);
+                    new InvestmentSimulator(prices, initialInvestment,
+                            interval, period);
 
             simulator.runSimulation();
 
