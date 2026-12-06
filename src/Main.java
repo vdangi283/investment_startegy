@@ -1,37 +1,67 @@
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Scanner;
 
 public class Main {
+
     public static void main(String[] args) {
+
+        Scanner scanner = new Scanner(System.in);
+
+        System.out.println("===== Investment Strategy Simulator =====");
+
+        System.out.print("Enter CSV file path: ");
+
+        if (!scanner.hasNextLine()) {
+            System.out.println("No file path provided.");
+            scanner.close();
+            return;
+        }
+
+        String filePath = scanner.nextLine().trim();
+
+        if (filePath.isEmpty()) {
+            filePath = "data/sample_prices.csv";
+        }
+
         try {
             ArrayList<StockData> prices =
-                    StockDataLoader.loadStockPrices("data/sample_prices.csv");
+                    StockDataLoader.loadStockPrices(filePath);
 
-            double initialInvestment = 10000;
+            System.out.println("Trading days loaded: " + prices.size());
 
-            Strategy[] strategies = {
-                new BuyAndHold(),
-                new DollarCostAveraging(),
-                new MovingAverage()
-            };
+            System.out.println("Start date: " +
+                    prices.get(0).getDate());
 
-            for (Strategy strategy : strategies) {
+            System.out.println("End date: " +
+                    prices.get(prices.size() - 1).getDate());
 
-                ArrayList<Double> values =
-                        strategy.simulate(prices, initialInvestment);
+            System.out.print("Enter initial investment: $");
 
-                PerformanceMetrics metrics =
-                        new PerformanceMetrics(values, initialInvestment);
-
-                System.out.println(strategy.getName());
-                System.out.println("Final value: " + metrics.getFinalValue());
-                System.out.println("Return: " + metrics.getTotalReturn() + "%");
-                System.out.println("Drawdown: " + metrics.getMaxDrawdown() + "%");
-                System.out.println();
+            if (!scanner.hasNextDouble()) {
+                System.out.println("Invalid investment amount.");
+                scanner.close();
+                return;
             }
 
-        } catch (IOException | IllegalArgumentException e) {
-            System.out.println("Error: " + e.getMessage());
+            double initialInvestment = scanner.nextDouble();
+
+            if (initialInvestment <= 0
+                    || !Double.isFinite(initialInvestment)) {
+                System.out.println("Investment must be a positive number.");
+                scanner.close();
+                return;
+            }
+
+            InvestmentSimulator simulator =
+                    new InvestmentSimulator(prices, initialInvestment);
+
+            simulator.runSimulation();
+
+        } catch (IOException e) {
+            System.out.println("Error loading stock data: " + e.getMessage());
         }
+
+        scanner.close();
     }
 }
