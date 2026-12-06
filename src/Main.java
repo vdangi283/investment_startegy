@@ -1,22 +1,16 @@
-import java.io.IOException;
-import java.util.ArrayList;
-
 public class Main {
     public static void main(String[] args) {
+        Portfolio portfolio = new Portfolio(10000);
 
-        try {
-            ArrayList<StockData> prices =
-                    StockDataLoader.loadStockPrices("data/sample_prices.csv");
+        portfolio.buy(5000, 100);
 
-            for (StockData stock : prices) {
-                System.out.println(stock.getDate() + " " +
-                        stock.getClosingPrice());
-            }
+        System.out.println("Cash: " + portfolio.getCash());
+        System.out.println("Shares: " + portfolio.getShares());
+        System.out.println("Portfolio value: " + portfolio.getValue(120));
 
-            System.out.println("Total trading days: " + prices.size());
+        portfolio.sellAll(120);
 
-        } catch (IOException e) {
-            System.out.println("Error: " + e.getMessage());
-        }
+        System.out.println("Cash after selling: " + portfolio.getCash());
+        System.out.println("Shares after selling: " + portfolio.getShares());
     }
 }
