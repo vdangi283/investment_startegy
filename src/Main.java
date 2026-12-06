@@ -1,16 +1,27 @@
+import java.io.IOException;
+import java.util.ArrayList;
+
 public class Main {
     public static void main(String[] args) {
-        Portfolio portfolio = new Portfolio(10000);
+        try {
+            ArrayList<StockData> prices =
+                    StockDataLoader.loadStockPrices("data/sample_prices.csv");
 
-        portfolio.buy(5000, 100);
+            Strategy strategy = new BuyAndHold();
 
-        System.out.println("Cash: " + portfolio.getCash());
-        System.out.println("Shares: " + portfolio.getShares());
-        System.out.println("Portfolio value: " + portfolio.getValue(120));
+            ArrayList<Double> values = strategy.simulate(prices, 10000);
 
-        portfolio.sellAll(120);
+            System.out.println(strategy.getName());
 
-        System.out.println("Cash after selling: " + portfolio.getCash());
-        System.out.println("Shares after selling: " + portfolio.getShares());
+            for (double value : values) {
+                System.out.println(value);
+            }
+
+            System.out.println("Final value: " +
+                    values.get(values.size() - 1));
+
+        } catch (IOException | IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
     }
 }
